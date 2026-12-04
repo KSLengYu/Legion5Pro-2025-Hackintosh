@@ -35,8 +35,9 @@ All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain un
 - **Project**: https://github.com/watchthelight-labs
 - **License**: **ISC / BSD-3-Clause / GPL-2.0** (per each upstream component's `LICENSE` / `NOTICE.md`)
 - **Components**:
-  - `WTLWireless.kext`
-  - `LegionCpuPower.kext`, `LegionBtFix.kext`, `LegionI2CArrowLake.kext`, `LegionITEKbdFix.kext`, `LegionCbmrFix.efi`
+  - `EFI/OC/Kexts/WTLWireless.kext` (MediaTek MT7925 Wi-Fi & Bluetooth)
+  - `EFI/OC/Kexts/LegionCpuPower.kext`, `LegionBtFix.kext`, `LegionI2CArrowLake.kext`, `LegionITEKbdFix.kext`
+  - `EFI/OC/Drivers/LegionCbmrFix.efi` (UEFI driver under `Drivers/`, not `Kexts/`)
 
 ---
 
