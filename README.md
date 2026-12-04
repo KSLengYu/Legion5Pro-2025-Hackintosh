@@ -48,6 +48,12 @@
 
 用到了 Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C 等）、NullMoth（1401 工具与 NVRM 驱动）、[watchthelight-labs](https://github.com/watchthelight-labs)（MT7925 无线/蓝牙驱动 `WTLWireless` 及 `LegionCpuPower`、`LegionBtFix`、`LegionI2CArrowLake`、`LegionITEKbdFix`、`LegionCbmrFix` 等联想适配驱动）以及黑苹果社区的相关工具和资料。上述驱动分别基于 ISC、BSD-3-Clause 与 GPL-2.0 协议开源，二次分发时请保留其原版权与许可证声明。修改 EFI 前记得留好可引导的备份 U 盘。
 
+### 开源协议与适用范围
+
+本仓库根目录的 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）**仅适用于作者原创的 `EFI/OC/config.plist`、自编 ACPI SSDT 补丁、`LegionECMode.kext` 及文档**。
+
+`EFI/` 目录中捆绑的 OpenCore、第三方 Kext 及 UEFI 驱动均各自保留其原始版权与协议（BSD-3-Clause、GPL-2.0/3.0、ISC 及专有驱动原始条款），详见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
+
 ---
 
 ## English
@@ -93,3 +99,9 @@ Test from a FAT32 USB drive first before syncing to the internal EFI partition.
 ### Credits
 
 Built with OpenCore and kexts from Acidanthera (Lilu, VirtualSMC, RestrictEvents, VoodooI2C, etc.), NullMoth (1401 tool and NVRM driver), MT7925 Wi-Fi and Bluetooth (`WTLWireless`) and the Legion kexts (`LegionCpuPower`, `LegionBtFix`, `LegionI2CArrowLake`, `LegionITEKbdFix`, `LegionCbmrFix`) by [watchthelight-labs](https://github.com/watchthelight-labs) (ISC / BSD-3-Clause / GPL-2.0), and the Hackintosh community. Keep a working bootable USB backup before modifying your EFI.
+
+### License & Scope
+
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) applies **only to original configuration files (`EFI/OC/config.plist`), custom ACPI SSDT patches, `LegionECMode.kext`, and documentation authored in this repository**.
+
+All bundled OpenCore binaries, third-party kexts, and UEFI drivers under `EFI/` remain subject to their respective upstream copyrights and licenses (BSD-3-Clause, GPL-2.0/3.0, ISC, and proprietary vendor terms). See [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) for details.
