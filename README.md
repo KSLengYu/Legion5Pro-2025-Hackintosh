@@ -3,9 +3,9 @@
 > [!WARNING]
 > **实验版本说明 / Experimental Build Notice**
 >
-> **中文**：当前仓库为 **实验版本（Experimental）**。本配置所依赖的核心驱动 —— **NullMoth 显卡驱动** 与 **WTL（`WTLWireless`）无线/蓝牙驱动** 均**尚未发布正式更新版本**，目前使用的均为临时/实验版本，部分功能与稳定性仍在持续验证中。使用前请务必通过备份 U 盘测试引导，自行承担风险。
+> **中文**：当前仓库为 **实验版本（Experimental）**。本配置中的 **WTL（`WTLWireless`）无线/蓝牙驱动**（已内置在 `EFI/OC/Kexts/` 中）以及需进系统后安装的 **NullMoth 显卡驱动**（**不包含在本 EFI 内**）均**尚未发布正式更新版本**，目前使用的均为临时/实验版本，部分功能与稳定性仍在持续验证中。使用前请务必通过备份 U 盘测试引导，自行承担风险。
 >
-> **English**: This repository is an **experimental build**. Core drivers required by this setup — both the **NullMoth** NVIDIA driver and the **WTL (`WTLWireless`)** Wi-Fi/Bluetooth driver — have **not yet been officially updated**, so the current builds used here are experimental/interim versions. Always test from a backup USB drive first and use at your own risk.
+> **English**: This repository is an **experimental build**. Both the **WTL (`WTLWireless`)** Wi-Fi/Bluetooth driver (bundled in `EFI/OC/Kexts/`) and the **NullMoth** NVIDIA driver (**NOT included in this EFI**; must be installed into `/Library/Extensions/` **after booting into macOS**) have **not yet been officially updated**, so the builds used here are experimental/interim versions. Always test from a backup USB drive first and use at your own risk.
 
 [中文](#中文) | [English](#english)
 
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 系统版本 | macOS 26.7.3 | 当前测试环境（此前已验证 26.7.2） |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`/Library/Extensions/` 下的 `NVRM` / `NVRMFB` / `NVRMAGDC` 3.0，非本仓库自带，当前仍为实验版本） |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0，**不包含在本 EFI 中，需先引导进入 macOS 后再安装到 `/Library/Extensions/`**，目前仍为实验版本） |
 | 内屏 | `2560x1600 @ 165Hz` (eDP) | HiDPI、亮度调节可用 |
 | 无线网卡 / 蓝牙 | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`，原生 Wi-Fi 与蓝牙全功能可用 |
 | 连续互通 (Continuity) | AirDrop / 随航 / Watch 解锁等 | 完整支持 **隔空投送（AirDrop）**、**随航（Sidecar）**、**Apple Watch 自动解锁**、**接力（Handoff）**、**通用剪贴板（Universal Clipboard）**、**连续互通相机（Continuity Camera）**、**通用控制（Universal Control）** 与 **即时热点（Instant Hotspot）**（需登录同一 Apple ID 并开启 Wi-Fi 与蓝牙） |
@@ -44,7 +44,7 @@
 
 1. 先用 **NullMoth 的 1401 工具** 构建一份初始 EFI（以及所需系统环境）。
 2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 按 `MacBookPro16,4` 生成一套新的三码与 `ROM`，填入本仓库的 `EFI/OC/config.plist -> PlatformInfo -> Generic`，然后**直接用本仓库的 `EFI` 完整替换**掉原来的 `EFI` 文件夹。
-3. 引导进系统后，按照 **NullMoth 工具**的流程安装 NVIDIA 显卡驱动（`NVRM` / `NVRMFB` / `NVRMAGDC`）。
+3. **注意：NullMoth 驱动不放在 EFI 中，必须先用本 EFI 引导进入 macOS 系统后再安装**（安装前首次进系统无显卡硬件加速属正常现象）。进入 macOS 后，按照 **NullMoth 工具**的流程将 NVIDIA 显卡驱动（`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC`）与声卡驱动（`NMXAudio`）安装到 `/Library/Extensions/` 并重建内核缓存重启。
 
 建议先放 FAT32 U 盘测试引导，确认正常后再同步到内置硬盘 EFI 分区。
 
@@ -80,7 +80,7 @@ The bundled `LegionECMode.kext` source and standalone package live in a separate
 | --- | --- | --- |
 | macOS | macOS 26.7.3 | Tested OS version (previously verified on 26.7.2) |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVRMAGDC` 3.0 in `/Library/Extensions/`, not included here; still an unreleased/experimental build) |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0 — **NOT included in this EFI; must be installed into `/Library/Extensions/` after booting into macOS**; still an experimental build) |
 | Internal Display | `2560x1600 @ 165Hz` (eDP) | HiDPI and brightness control work |
 | Wi-Fi & Bluetooth | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`; native Wi-Fi and Bluetooth work with full features |
 | Apple Continuity | AirDrop / Sidecar / Apple Watch Unlock, etc. | Full support for **AirDrop**, **Sidecar**, **Auto Unlock with Apple Watch**, **Handoff**, **Universal Clipboard**, **Continuity Camera**, **Universal Control**, and **Instant Hotspot** (requires signing in with the same Apple ID and enabling Wi-Fi + Bluetooth) |
@@ -101,7 +101,7 @@ Setup steps:
 
 1. Use **NullMoth's 1401 tool** first to generate an initial EFI.
 2. Generate your own SMBIOS values (`MacBookPro16,4`) with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS), fill them into this repo's `EFI/OC/config.plist -> PlatformInfo -> Generic`, and **replace the entire `EFI` folder** with the one from this repository.
-3. Boot into macOS and follow **NullMoth's tool** instructions to install the NVIDIA GPU drivers (`NVRM` / `NVRMFB` / `NVRMAGDC`).
+3. **Note: NullMoth drivers are NOT placed in the EFI — you must boot into macOS with this EFI first** (having no GPU hardware acceleration on first boot before installing NullMoth is expected). Once inside macOS, follow **NullMoth's tool** instructions to install the NVIDIA GPU drivers (`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC`) and audio driver (`NMXAudio`) into `/Library/Extensions/`, rebuild the kernel cache, and reboot.
 
 Test from a FAT32 USB drive first before syncing to the internal EFI partition.
 
