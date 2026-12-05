@@ -1,12 +1,19 @@
 # Lenovo Legion 5 Pro (2025) OpenCore EFI
 
+> [!WARNING]
+> **实验版本说明 / Experimental Build Notice**
+>
+> **中文**：当前仓库为 **实验版本（Experimental）**。本配置所依赖的核心驱动 —— **NullMoth 显卡驱动** 与 **WTL（`WTLWireless`）无线/蓝牙驱动** 均**尚未发布正式更新版本**，目前使用的均为临时/实验版本，部分功能与稳定性仍在持续验证中。使用前请务必通过备份 U 盘测试引导，自行承担风险。
+>
+> **English**: This repository is an **experimental build**. Core drivers required by this setup — both the **NullMoth** NVIDIA driver and the **WTL (`WTLWireless`)** Wi-Fi/Bluetooth driver — have **not yet been officially updated**, so the current builds used here are experimental/interim versions. Always test from a backup USB drive first and use at your own risk.
+
 [中文](#中文) | [English](#english)
 
 ---
 
 ## 中文
 
-自用的 Lenovo Legion 5 Pro（2025，Arrow Lake-HX）OpenCore EFI，当前运行在 **macOS 26.7.2**，三码已脱敏。
+自用的 Lenovo Legion 5 Pro（2025，Arrow Lake-HX）OpenCore EFI，当前运行在 **macOS 26.7.3**（此前亦于 26.7.2 验证），三码已脱敏。
 
 仓库里集成的 `LegionECMode.kext` 源码和单独打包版本维护在：[KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)。
 
@@ -14,10 +21,13 @@
 
 | 组件 | 硬件 / 驱动 | 备注 |
 | --- | --- | --- |
-| 系统版本 | macOS 26.7.2 | 当前测试环境 |
+| 系统版本 | macOS 26.7.3 | 当前测试环境（此前已验证 26.7.2） |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`/Library/Extensions/` 下的 `NVRM` / `NVRMFB` / `NVRMAGDC` 3.0，非本仓库自带） |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`/Library/Extensions/` 下的 `NVRM` / `NVRMFB` / `NVRMAGDC` 3.0，非本仓库自带，当前仍为实验版本） |
 | 内屏 | `2560x1600 @ 165Hz` (eDP) | HiDPI、亮度调节可用 |
+| 无线网卡 / 蓝牙 | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`，原生 Wi-Fi 与蓝牙全功能可用 |
+| 连续互通 (Continuity) | AirDrop / 随航 / Watch 解锁等 | 完整支持 **隔空投送（AirDrop）**、**随航（Sidecar）**、**Apple Watch 自动解锁**、**接力（Handoff）**、**通用剪贴板（Universal Clipboard）**、**连续互通相机（Continuity Camera）**、**通用控制（Universal Control）** 与 **即时热点（Instant Hotspot）**（需登录同一 Apple ID 并开启 Wi-Fi 与蓝牙） |
+| 有线网卡 | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `v3.0.0` |
 | 睡眠 | S3 / 自动睡眠 | 手动睡眠可正常进入 S3 并唤醒（已处理 XHCI / TXHC / RP09 / RP17 秒醒）；自动睡眠仅关闭显示器（Turn off display），不会进入 S3 |
 | EC 功耗模式 | `_SB.GZFD.WMAA` | 集成 `LegionECMode.kext`，终端免密通过 `sysctl -w debug.legionec.mode=1/2/3` 切换 |
 
@@ -40,17 +50,19 @@
 
 ### 配置改动
 
+- **MT7925 全功能网卡与连续互通支持**：升级 `WTLWireless.kext` 至 `v0.15.5` 并在 `boot-args` 中开启 `mtkawdl=1` 原生 AWDL；新增 `BtLeDlFix.kext` `v1.4.0`（修复 macOS 26 下 BLE Data Length 与扩展广播集检查）与自制 `BtRpaFix.kext` `v0.2.0`（修复蓝牙 RPA 私有地址解析），完整跑通 Wi-Fi、蓝牙以及 **AirDrop 隔空投送、随航（Sidecar）、Apple Watch 解锁、接力、通用剪贴板、连续互通相机、通用控制、即时热点** 等全套苹果生态功能。
+- **有线网卡升级**：`RealtekRTL8111.kext` 升级至 `v3.0.0`。
 - **S3 睡眠防秒醒**：[EFI/OC/ACPI/SSDT-GPRW.aml](EFI/OC/ACPI/SSDT-GPRW.aml) 配合 `config.plist` 里的 `GPRW -> XPRW` 重命名，屏蔽 `0x6D` / `0x6B` / `0x0D` / `0x89` 唤醒源；[EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml](EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml) 在 `_PTS(3)` 和 `_PTS(5)` 前清掉 `PC02.XHCI.PMEE` 与 `PC00.TXHC.PMEE`。手动点睡眠可正常进 S3；自动睡眠仅关闭显示器（Turn off display），没有 S3。
 - **CPU 型号显示**：`RestrictEvents.kext` + `boot-args` 里的 `revpatch=sbvmm,cpuname`（配合 `NVRAM -> Delete` 清理旧缓存），系统里显示 `Intel(R) Core(TM) Ultra 7 255HX`。
 - **EC 功耗模式**：集成 `EFI/OC/Kexts/LegionECMode.kext`，无需 `sudo` 即可切换安静/均衡/狂暴模式，具体说明见 [LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)。
 
 ### 参考与致谢
 
-用到了 Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C 等）、NullMoth（1401 工具与 NVRM 驱动）、[watchthelight-labs](https://github.com/watchthelight-labs)（联发科 MediaTek MT7925 无线/蓝牙驱动 `WTLWireless.kext`，以及 `LegionCpuPower`、`LegionBtFix`、`LegionI2CArrowLake`、`LegionITEKbdFix` 等联想适配 Kext 和位于 `EFI/OC/Drivers/` 的 `LegionCbmrFix.efi`）以及黑苹果社区的相关工具和资料。上述驱动分别基于 ISC、BSD-3-Clause 与 GPL-2.0 协议开源，二次分发时请保留其原版权与许可证声明。修改 EFI 前记得留好可引导的备份 U 盘。
+用到了 Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C 等）、NullMoth（1401 工具与 NVRM 驱动）、[watchthelight-labs](https://github.com/watchthelight-labs)（联发科 MediaTek MT7925 无线/蓝牙驱动 `WTLWireless.kext`，以及 `LegionCpuPower`、`LegionBtFix`、`LegionI2CArrowLake`、`LegionITEKbdFix` 等联想适配 Kext 和位于 `EFI/OC/Drivers/` 的 `LegionCbmrFix.efi`）、`itlmt7925`（`BtLeDlFix.kext`）以及黑苹果社区的相关工具和资料。上述驱动分别基于 ISC、BSD-3-Clause 与 GPL-2.0 协议开源，二次分发时请保留其原版权与许可证声明。修改 EFI 前记得留好可引导的备份 U 盘。
 
 ### 开源协议与适用范围
 
-本仓库根目录的 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）**仅适用于作者原创的 `EFI/OC/config.plist`、自编 ACPI SSDT 补丁、`LegionECMode.kext` 及文档**。
+本仓库根目录的 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）**仅适用于作者原创的 `EFI/OC/config.plist`、自编 ACPI SSDT 补丁、`LegionECMode.kext`、`BtRpaFix.kext` 及文档**。
 
 `EFI/` 目录中捆绑的 OpenCore、第三方 Kext 及 UEFI 驱动均各自保留其原始版权与协议（BSD-3-Clause、GPL-2.0/3.0、ISC 及专有驱动原始条款），详见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
 
@@ -58,7 +70,7 @@
 
 ## English
 
-OpenCore EFI for a Lenovo Legion 5 Pro (2025, Arrow Lake-HX) running **macOS 26.7.2**, with SMBIOS redacted.
+OpenCore EFI for a Lenovo Legion 5 Pro (2025, Arrow Lake-HX) running **macOS 26.7.3** (previously tested on 26.7.2), with SMBIOS redacted.
 
 The bundled `LegionECMode.kext` source and standalone package live in a separate repository: [KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext).
 
@@ -66,10 +78,13 @@ The bundled `LegionECMode.kext` source and standalone package live in a separate
 
 | Component | Hardware / Driver | Notes |
 | --- | --- | --- |
-| macOS | macOS 26.7.2 | Tested OS version |
+| macOS | macOS 26.7.3 | Tested OS version (previously verified on 26.7.2) |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVRMAGDC` 3.0 in `/Library/Extensions/`, not included here) |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVRMAGDC` 3.0 in `/Library/Extensions/`, not included here; still an unreleased/experimental build) |
 | Internal Display | `2560x1600 @ 165Hz` (eDP) | HiDPI and brightness control work |
+| Wi-Fi & Bluetooth | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`; native Wi-Fi and Bluetooth work with full features |
+| Apple Continuity | AirDrop / Sidecar / Apple Watch Unlock, etc. | Full support for **AirDrop**, **Sidecar**, **Auto Unlock with Apple Watch**, **Handoff**, **Universal Clipboard**, **Continuity Camera**, **Universal Control**, and **Instant Hotspot** (requires signing in with the same Apple ID and enabling Wi-Fi + Bluetooth) |
+| Ethernet | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `v3.0.0` |
 | Sleep | S3 / Auto Sleep | Manual sleep enters S3 and wakes normally (XHCI / TXHC / RP09 / RP17 instant wake fixed); auto sleep only turns off the display (Turn off display) and does not enter S3 |
 | EC Power Mode | `_SB.GZFD.WMAA` | Uses `LegionECMode.kext` via `sysctl -w debug.legionec.mode=1/2/3` without `sudo` |
 
@@ -92,16 +107,18 @@ Test from a FAT32 USB drive first before syncing to the internal EFI partition.
 
 ### Key changes in this config
 
+- **Full MT7925 Wi-Fi/BT & Apple Continuity**: upgraded `WTLWireless.kext` to `v0.15.5` with `mtkawdl=1` in `boot-args`, added `BtLeDlFix.kext` `v1.4.0` (fixes macOS 26 BLE Data Length wait and Extended Advertising sets), and bundled custom `BtRpaFix.kext` `v0.2.0` (fixes Bluetooth RPA resolution). Enables full Wi-Fi, Bluetooth, **AirDrop**, **Sidecar**, **Apple Watch Auto Unlock**, **Handoff**, **Universal Clipboard**, **Continuity Camera**, **Universal Control**, and **Instant Hotspot**.
+- **Ethernet update**: upgraded `RealtekRTL8111.kext` to `v3.0.0`.
 - **S3 sleep wake fix**: [EFI/OC/ACPI/SSDT-GPRW.aml](EFI/OC/ACPI/SSDT-GPRW.aml) with the `GPRW -> XPRW` rename patch in `config.plist` blocks wake sources `0x6D`, `0x6B`, `0x0D`, and `0x89`; [EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml](EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml) clears `PC02.XHCI.PMEE` and `PC00.TXHC.PMEE` on `_PTS(3)` and `_PTS(5)`. Manual sleep enters S3 normally, while auto sleep only turns off the display (Turn off display) without entering S3.
 - **CPU brand string**: `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` in `boot-args` (with `NVRAM -> Delete` entries) displays `Intel(R) Core(TM) Ultra 7 255HX`.
 - **EC power mode**: bundles `EFI/OC/Kexts/LegionECMode.kext` for passwordless Quiet/Balanced/Performance switching; see [LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext) for details.
 
 ### Credits
 
-Built with OpenCore and kexts from Acidanthera (Lilu, VirtualSMC, RestrictEvents, VoodooI2C, etc.), NullMoth (1401 tool and NVRM driver), MediaTek MT7925 Wi-Fi and Bluetooth (`WTLWireless.kext`), the Legion kexts (`LegionCpuPower`, `LegionBtFix`, `LegionI2CArrowLake`, `LegionITEKbdFix`), and `EFI/OC/Drivers/LegionCbmrFix.efi` by [watchthelight-labs](https://github.com/watchthelight-labs) (ISC / BSD-3-Clause / GPL-2.0), and the Hackintosh community. Keep a working bootable USB backup before modifying your EFI.
+Built with OpenCore and kexts from Acidanthera (Lilu, VirtualSMC, RestrictEvents, VoodooI2C, etc.), NullMoth (1401 tool and NVRM driver), MediaTek MT7925 Wi-Fi and Bluetooth (`WTLWireless.kext`), the Legion kexts (`LegionCpuPower`, `LegionBtFix`, `LegionI2CArrowLake`, `LegionITEKbdFix`), and `EFI/OC/Drivers/LegionCbmrFix.efi` by [watchthelight-labs](https://github.com/watchthelight-labs) (ISC / BSD-3-Clause / GPL-2.0), `BtLeDlFix.kext` (`itlmt7925`), and the Hackintosh community. Keep a working bootable USB backup before modifying your EFI.
 
 ### License & Scope
 
-The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) applies **only to original configuration files (`EFI/OC/config.plist`), custom ACPI SSDT patches, `LegionECMode.kext`, and documentation authored in this repository**.
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) applies **only to original configuration files (`EFI/OC/config.plist`), custom ACPI SSDT patches, `LegionECMode.kext`, `BtRpaFix.kext`, and documentation authored in this repository**.
 
 All bundled OpenCore binaries, third-party kexts, and UEFI drivers under `EFI/` remain subject to their respective upstream copyrights and licenses (BSD-3-Clause, GPL-2.0/3.0, ISC, and proprietary vendor terms). See [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) for details.

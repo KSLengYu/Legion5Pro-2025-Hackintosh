@@ -4,6 +4,7 @@ The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) appl
 - `EFI/OC/config.plist`
 - Custom ACPI SSDT patches (`EFI/OC/ACPI/SSDT-*.aml`)
 - `LegionECMode.kext` (source maintained at [KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext))
+- `BtRpaFix.kext` (`org.local.BtRpaFix`)
 - Repository documentation (`README.md`)
 
 All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain under their respective original copyrights and licenses:
@@ -35,7 +36,7 @@ All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain un
 - **Project**: https://github.com/watchthelight-labs
 - **License**: **ISC / BSD-3-Clause / GPL-2.0** (per each upstream component's `LICENSE` / `NOTICE.md`)
 - **Components**:
-  - `EFI/OC/Kexts/WTLWireless.kext` (MediaTek MT7925 Wi-Fi & Bluetooth)
+  - `EFI/OC/Kexts/WTLWireless.kext` (`v0.15.5`, MediaTek MT7925 Wi-Fi & Bluetooth)
   - `EFI/OC/Kexts/LegionCpuPower.kext`, `LegionBtFix.kext`, `LegionI2CArrowLake.kext`, `LegionITEKbdFix.kext`
   - `EFI/OC/Drivers/LegionCbmrFix.efi` (UEFI driver under `Drivers/`, not `Kexts/`)
 
@@ -45,7 +46,7 @@ All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain un
 
 - **License**: **BSD-3-Clause / respective upstream open-source licenses**
 - **Components**:
-  - `AMFIPass.kext`, `CpuTopologyRebuild.kext`, `USBToolBox.kext`, `UTBDefault.kext`, `YogaSMC.kext`
+  - `AMFIPass.kext`, `BtLeDlFix.kext` (`com.itlmt7925.btledlfix`), `CpuTopologyRebuild.kext`, `USBToolBox.kext`, `UTBDefault.kext`, `YogaSMC.kext`
 
 ---
 
