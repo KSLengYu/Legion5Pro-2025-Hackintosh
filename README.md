@@ -23,8 +23,8 @@
 | --- | --- | --- |
 | 系统版本 | macOS 26.7.3 | 当前测试环境（此前已验证 26.7.2） |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0，**不包含在本 EFI 中，需先引导进入 macOS 后再安装到 `/Library/Extensions/`**，目前仍为实验版本） |
-| 内屏 | `2560x1600 @ 165Hz` (eDP) | HiDPI、亮度调节可用 |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | 配合 **NullMoth** 显卡驱动（`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0，**不包含在本 EFI 中，需先引导进入 macOS 后再安装到 `/Library/Extensions/`**，目前仍为实验版本）；可选安装 [KSLengYu/nvenc (`blackwell-nvenc-nvdec`)](https://github.com/KSLengYu/nvenc/tree/blackwell-nvenc-nvdec) 以获得 Blackwell 全格式 NVENC + NVDEC 硬件编解码支持（H.264 / HEVC 8 & 10-bit / VP9 / AV1） |
+| 内屏 | `2560x1600 @ 165Hz` (eDP) | `nvfb10bit=1 nvfbvrr=1` 默认开启：HiDPI、ProMotion / `165Hz` 可变刷新率与亮度调节可用；外接 DP 显示器可同时开启 VRR（如 `48-200Hz`），详见下方可选 `nvfbbpc=10` 与外屏 Display Override 说明 |
 | 无线网卡 / 蓝牙 | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`，原生 Wi-Fi 与蓝牙全功能可用 |
 | 连续互通 (Continuity) | AirDrop / 随航 / Watch 解锁等 | 完整支持 **隔空投送（AirDrop）**、**随航（Sidecar）**、**Apple Watch 自动解锁**、**接力（Handoff）**、**通用剪贴板（Universal Clipboard）**、**连续互通相机（Continuity Camera）**、**通用控制（Universal Control）** 与 **即时热点（Instant Hotspot）**（需登录同一 Apple ID 并开启 Wi-Fi 与蓝牙） |
 | 有线网卡 | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `v3.0.0` |
@@ -55,6 +55,10 @@
 - **S3 睡眠防秒醒**：[EFI/OC/ACPI/SSDT-GPRW.aml](EFI/OC/ACPI/SSDT-GPRW.aml) 配合 `config.plist` 里的 `GPRW -> XPRW` 重命名，屏蔽 `0x6D` / `0x6B` / `0x0D` / `0x89` 唤醒源；[EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml](EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml) 在 `_PTS(3)` 和 `_PTS(5)` 前清掉 `PC02.XHCI.PMEE` 与 `PC00.TXHC.PMEE`。手动点睡眠可正常进 S3；自动睡眠仅关闭显示器（Turn off display），没有 S3。
 - **CPU 型号显示**：`RestrictEvents.kext` + `boot-args` 里的 `revpatch=sbvmm,cpuname`（配合 `NVRAM -> Delete` 清理旧缓存），系统里显示 `Intel(R) Core(TM) Ultra 7 255HX`。
 - **EC 功耗模式**：集成 `EFI/OC/Kexts/LegionECMode.kext`，无需 `sudo` 即可切换安静/均衡/狂暴模式，具体说明见 [LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)。
+- **显示特性与 Blackwell 硬件编解码扩展**：
+  - `boot-args` 默认启用 `nvfb10bit=1 nvfbvrr=1`（支持内置屏 165Hz ProMotion 与外接显示器 VRR）；为避免部分 8-bit 面板或扩展坞带宽受限导致黑屏，公开版 `config.plist` 默认**未**写入 `nvfbbpc=10`——若使用直连 DisplayPort 10-bit 显示器，可自行在 `boot-args` 末尾追加 `nvfbbpc=10`。
+  - 若外接 2K/QHD 显示器因 EDID CEA-861 电视块被 macOS 误判为 `IOFBtv`（默认列表只剩 `1080p` / `720p`），可通过 `/Library/Displays/Contents/Resources/Overrides/` 为对应 `VendorID` / `ProductID` 创建去除 CEA 电视块与传统低分时序的 128-byte EDID Display Override 来恢复原生分辨率默认列表（注意：此类精简 Override 会隐藏 CEA HDR 元数据块，后续测试 NullMoth 上游正式 HDR 支持前需先移除该 Override）。
+  - VideoToolbox Blackwell（RTX 50 系列 `0xcfb7` / `0xcfb0`）完整 NVENC + NVDEC 硬件编解码分支维护在：[KSLengYu/nvenc (`blackwell-nvenc-nvdec`)](https://github.com/KSLengYu/nvenc/tree/blackwell-nvenc-nvdec)。
 
 ### 参考与致谢
 
@@ -80,8 +84,8 @@ The bundled `LegionECMode.kext` source and standalone package live in a separate
 | --- | --- | --- |
 | macOS | macOS 26.7.3 | Tested OS version (previously verified on 26.7.2) |
 | CPU | Intel Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0 — **NOT included in this EFI; must be installed into `/Library/Extensions/` after booting into macOS**; still an experimental build) |
-| Internal Display | `2560x1600 @ 165Hz` (eDP) | HiDPI and brightness control work |
+| GPU | NVIDIA RTX 5070 Laptop (`10de:2d58`) | Uses **NullMoth** NVIDIA driver (`NVRM` / `NVRMFB` / `NVAccel` / `NVRMAGDC` 3.0 — **NOT included in this EFI; must be installed into `/Library/Extensions/` after booting into macOS**; still an experimental build); optional [KSLengYu/nvenc (`blackwell-nvenc-nvdec`)](https://github.com/KSLengYu/nvenc/tree/blackwell-nvenc-nvdec) adds full Blackwell NVENC + NVDEC hardware encode/decode (H.264 / HEVC 8 & 10-bit / VP9 / AV1) |
+| Internal Display | `2560x1600 @ 165Hz` (eDP) | `nvfb10bit=1 nvfbvrr=1` enabled: HiDPI, ProMotion / `165Hz` VRR, and brightness control work; external DP VRR (e.g. `48-200Hz`) also works — see optional `nvfbbpc=10` and Display Override notes below |
 | Wi-Fi & Bluetooth | MediaTek MT7925 | `WTLWireless.kext` `v0.15.5` + `mtkfe=native mtknativeif=1 mtkawdl=1` + `BtLeDlFix.kext` `v1.4.0` + `BtRpaFix.kext` `v0.2.0`; native Wi-Fi and Bluetooth work with full features |
 | Apple Continuity | AirDrop / Sidecar / Apple Watch Unlock, etc. | Full support for **AirDrop**, **Sidecar**, **Auto Unlock with Apple Watch**, **Handoff**, **Universal Clipboard**, **Continuity Camera**, **Universal Control**, and **Instant Hotspot** (requires signing in with the same Apple ID and enabling Wi-Fi + Bluetooth) |
 | Ethernet | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `v3.0.0` |
@@ -112,6 +116,10 @@ Test from a FAT32 USB drive first before syncing to the internal EFI partition.
 - **S3 sleep wake fix**: [EFI/OC/ACPI/SSDT-GPRW.aml](EFI/OC/ACPI/SSDT-GPRW.aml) with the `GPRW -> XPRW` rename patch in `config.plist` blocks wake sources `0x6D`, `0x6B`, `0x0D`, and `0x89`; [EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml](EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml) clears `PC02.XHCI.PMEE` and `PC00.TXHC.PMEE` on `_PTS(3)` and `_PTS(5)`. Manual sleep enters S3 normally, while auto sleep only turns off the display (Turn off display) without entering S3.
 - **CPU brand string**: `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` in `boot-args` (with `NVRAM -> Delete` entries) displays `Intel(R) Core(TM) Ultra 7 255HX`.
 - **EC power mode**: bundles `EFI/OC/Kexts/LegionECMode.kext` for passwordless Quiet/Balanced/Performance switching; see [LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext) for details.
+- **Display features & Blackwell hardware codec notes**:
+  - `boot-args` includes `nvfb10bit=1 nvfbvrr=1` for 165Hz ProMotion on the internal panel and VRR on external monitors. `nvfbbpc=10` is intentionally omitted from the public `config.plist` to stay safe across 8-bit panels and docks; users with direct 10-bit DisplayPort monitors may optionally append `nvfbbpc=10` to `boot-args`.
+  - If an external QHD/1440p monitor's CEA-861 TV VIC block causes macOS to flag `IOFBtv` and hide native `2560x1440` behind a `1080p` default strip, a 128-byte Block-0 Display Override under `/Library/Displays/Contents/Resources/Overrides/` restores the native resolution list (remember to remove that override before testing future upstream NullMoth HDR releases, as Block-0-only overrides hide CEA HDR metadata).
+  - Full Blackwell (`0xcfb7` / `0xcfb0`) NVENC + NVDEC VideoToolbox support is maintained at [KSLengYu/nvenc (`blackwell-nvenc-nvdec`)](https://github.com/KSLengYu/nvenc/tree/blackwell-nvenc-nvdec).
 
 ### Credits
 
