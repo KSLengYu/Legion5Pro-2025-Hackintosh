@@ -37,7 +37,7 @@ OpenCore EFI for a Lenovo Legion 5 Pro 2025 (`16IAX10`, Core Ultra 7 255HX + RTX
 
 ## Universal updates in this branch
 
-- **LegionECMode.kext** `2.0.3` ([KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)): 5-mode switching (`1`/`2`/`3`/`224`/`255`), per-mode `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`, `_SB.IETM.SEN1._TMP` skin guard, 35 s boot poll delay, Balanced bounce when leaving Custom `255`, and S3 wake refresh. `boot-args` includes `-legioncpunopl` so it does not fight **LegionCpuPower.kext**.
+- **LegionECMode.kext** `2.0.3` ([KSLengYu/LYLegionECMode](https://github.com/KSLengYu/LYLegionECMode)): 5-mode switching (`1`/`2`/`3`/`224`/`255`), per-mode `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`, `_SB.IETM.SEN1._TMP` skin guard, 35 s boot poll delay, Balanced bounce when leaving Custom `255`, and S3 wake refresh. `boot-args` includes `-legioncpunopl` so it does not fight **LegionCpuPower.kext**.
 - **LegionCpuPower.kext** `0.4.3`: preemptible per-CPU `thread_bind` HWP passes (`hwpcheck=0`, `sched=0` defaults) and S3 wake HWP/MCHBAR refresh.
 - **WTLWireless.kext** `0.15.5` (updated AWDL build): off-home AirDrop, Sidecar, and Watch unlock improvements plus expanded Skywalk packet pool and TX queues.
 - Trackpad native APIC IRQ ([EFI/OC/ACPI/SSDT-TPD0-APIC.aml](EFI/OC/ACPI/SSDT-TPD0-APIC.aml)): removed `-vi2c-force-polling` and disabled all 3 `VoodooI2C` polling kernel patches; added `DSDT`-scoped `_SB.PGPI.SBRG -> Method`, `_SB.PGPI.SRXO -> XRXO` (`Skip=1, Count=1`), and `_WAK -> ZWAK` (`Skip=0, Count=1`). Gated by `_OSI("Darwin")` so Windows is untouched. Sets `SHPO=0` and `PAD_CFG_DW0 = 0x80900102` (`RXINV=1`, `RXRAW1=0`, `GPIROUTIOXAPIC=1`), dropping idle `I2C1` interrupts from `5,261.12/s` to `0.00/s`.

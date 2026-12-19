@@ -37,7 +37,7 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX + RTX 5070 Laptop）BI
 
 ## 本分支合入的通用更新
 
-- **LegionECMode.kext** `2.0.3`（[KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)）：五档切换（`1`/`2`/`3`/`224`/`255`）、分档 `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`、`_SB.IETM.SEN1._TMP` 机身温控、开机 35 s 后启动后台轮询、退出自定义 `255` 经均衡 `2` 中转 20 ms 与 S3 唤醒重刷。`boot-args` 已加 `-legioncpunopl` 避免与 `LegionCpuPower` 冲突。
+- **LegionECMode.kext** `2.0.3`（[KSLengYu/LYLegionECMode](https://github.com/KSLengYu/LYLegionECMode)）：五档切换（`1`/`2`/`3`/`224`/`255`）、分档 `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`、`_SB.IETM.SEN1._TMP` 机身温控、开机 35 s 后启动后台轮询、退出自定义 `255` 经均衡 `2` 中转 20 ms 与 S3 唤醒重刷。`boot-args` 已加 `-legioncpunopl` 避免与 `LegionCpuPower` 冲突。
 - **LegionCpuPower.kext** `0.4.3`：改为可抢占的逐核 `thread_bind` HWP 刷新（默认 `hwpcheck=0`、`sched=0`）并补 S3 唤醒刷新。
 - **WTLWireless.kext** `0.15.5`（新版 AWDL 构建）：离家环境 AirDrop / 随航 / Watch 解锁修复，扩容 Skywalk 包池与发送队列。
 - 触控板原生 APIC 中断（[EFI/OC/ACPI/SSDT-TPD0-APIC.aml](EFI/OC/ACPI/SSDT-TPD0-APIC.aml)）：移除 `-vi2c-force-polling`，禁用 3 条 `VoodooI2C` 轮询内核补丁；新增三条限定 `DSDT` 的补丁（`_SB.PGPI.SBRG -> Method`、`_SB.PGPI.SRXO -> XRXO` `Skip=1, Count=1`、`_WAK -> ZWAK` `Skip=0, Count=1`），均受 `_OSI("Darwin")` 门控不影响 Windows。实测写入 `SHPO=0` 与 `PAD_CFG_DW0 = 0x80900102`（`RXINV=1`、`RXRAW1=0`、`GPIROUTIOXAPIC=1`），`I2C1` 静置中断从 `5,261.12/s` 降到 `0.00/s`。
