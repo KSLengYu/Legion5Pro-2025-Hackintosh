@@ -17,7 +17,7 @@ OpenCore EFI for a Lenovo Legion 5 Pro 2025 (`16IAX10`, Core Ultra 7 255HX + RTX
 | Panel | `2560x1600 @ 165Hz` (eDP) | `nvfb10bit=1 nvfbvrr=1` enabled by default; external FreeSync/Adaptive-Sync DP monitors support VRR (`48-200Hz`) |
 | Trackpad | `ELAN06FA` (`TPD0`) | **SSDT-TPD0-APIC.aml** native APIC GSI `0x20` (`I2C1` idle `5,261/s -> 0/s`), S3 `_WAK` restore |
 | Wi-Fi / BT | MediaTek MT7925 | **WTLWireless.kext** `0.15.5` (`mtkfe=native mtknativeif=1 mtkawdl=1`), **BtLeDlFix.kext** `1.4.0`, **BtRpaFix.kext** `0.2.0` |
-| Continuity | AirDrop / Sidecar / Watch Unlock | Handoff, Universal Clipboard, Continuity Camera, Universal Control, Instant Hotspot |
+| Continuity | AirDrop / Sidecar / Watch Unlock | Handoff, Universal Clipboard, Continuity Camera, Universal Control, Instant Hotspot (wireless Sidecar fast drag can still stutter) |
 | Ethernet | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `3.0.0` |
 | Sleep | S3 / Auto Sleep | Manual S3 sleep/wake works; auto sleep turns off the display only |
 | EC Power Mode | `_SB.GZFD.WMAA` + `MCHBAR + 0x59A0` | **LegionECMode.kext** `2.0.3` + **LegionCpuPower.kext** `0.4.3` (`-legioncpunopl`) |
@@ -50,6 +50,7 @@ OpenCore EFI for a Lenovo Legion 5 Pro 2025 (`16IAX10`, Core Ultra 7 255HX + RTX
 - Without **LegionHybrid**'s `xegfx-displayd`, **LegionECMode 2.0.3** `relay` mode cannot forward EPP to `debug.legioncpu.epp` unless `WTLLegionCpuPower` adds `CTLFLAG_KERN`.
 - Automatic sleep turns off the display only; S3 requires manual sleep.
 - `EFI/OC/config.plist` applies `ACPI -> Delete` (`DMAR`) and `ACPI -> Patch` before any OS loaded through OpenCore. Boot Windows via F12 for full VT-d isolation.
+- Fast window dragging over wireless Sidecar can still stutter and is not confirmed fixed.
 
 ## Credits
 
@@ -57,4 +58,4 @@ Acidanthera (OpenCore, Lilu, VirtualSMC, RestrictEvents, VoodooI2C), NullMoth (1
 
 ## License
 
-The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, and docs. `BtRpaFix.kext` is Apache-2.0, and bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 KSLengYu`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, and docs. `BtRpaFix.kext` is Apache-2.0, and bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).

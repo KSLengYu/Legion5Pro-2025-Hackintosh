@@ -17,7 +17,7 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX + RTX 5070 Laptop）BI
 | 内屏 | `2560x1600 @ 165Hz`（eDP） | 默认开 `nvfb10bit=1 nvfbvrr=1`，支持 HiDPI、ProMotion 与外接 FreeSync/Adaptive-Sync DP 可变刷新率（`48-200Hz`） |
 | 触控板 | `ELAN06FA`（`TPD0`） | **SSDT-TPD0-APIC.aml** 原生 APIC GSI `0x20`（静置 `I2C1` `5,261/s -> 0/s`），含 S3 `_WAK` 恢复 |
 | 无线 / 蓝牙 | MediaTek MT7925 | **WTLWireless.kext** `0.15.5`（`mtkfe=native mtknativeif=1 mtkawdl=1`）、**BtLeDlFix.kext** `1.4.0`、**BtRpaFix.kext** `0.2.0` |
-| 连续互通 | AirDrop / 随航 / Watch 解锁 | 接力、通用剪贴板、连续互通相机、通用控制、即时热点 |
+| 连续互通 | AirDrop / 随航 / Watch 解锁 | 接力、通用剪贴板、连续互通相机、通用控制、即时热点（无线随航快速拖动仍可能卡顿） |
 | 有线网卡 | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `3.0.0` |
 | 睡眠 | S3 / 自动睡眠 | 手动睡眠可进 S3 并正常唤醒；自动睡眠仅熄屏 |
 | EC 功耗模式 | `_SB.GZFD.WMAA` + `MCHBAR + 0x59A0` | **LegionECMode.kext** `2.0.3` + **LegionCpuPower.kext** `0.4.3`（`-legioncpunopl`） |
@@ -50,6 +50,7 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX + RTX 5070 Laptop）BI
 - 未装 **LegionHybrid** 的 `xegfx-displayd` 时，若 `WTLLegionCpuPower` 的 `debug.legioncpu.epp` 不带 `CTLFLAG_KERN`，**LegionECMode 2.0.3** 的 `relay` EPP 中继不会自动写入。
 - 自动睡眠仅关显示器，进 S3 需手动点睡眠。
 - 通过 OpenCore 引导 Windows 时仍会应用 `ACPI -> Delete`（`DMAR`）和 `ACPI -> Patch`；需完整 VT-d 隔离请开机按 F12 直选 Windows。
+- 无线随航快速拖动窗口仍可能卡顿，尚未确认完全修复。
 
 ## 致谢
 
@@ -57,4 +58,4 @@ Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C）、Nul
 
 ## 协议
 
-根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext` 与文档。`BtRpaFix.kext` 采用 Apache-2.0，第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
+根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 KSLengYu`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext` 与文档。`BtRpaFix.kext` 采用 Apache-2.0，第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
