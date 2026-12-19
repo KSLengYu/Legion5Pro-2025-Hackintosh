@@ -1,6 +1,6 @@
 # Third-Party Licenses & Scope
 
-The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) applies **only** to original work authored for this repository, including:
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 KSLengYu`) applies **only** to original work authored for this repository, including:
 - `EFI/OC/config.plist`
 - Custom ACPI SSDT patches (`EFI/OC/ACPI/SSDT-*.aml`)
 - `LegionECMode.kext` (source maintained at [KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext))

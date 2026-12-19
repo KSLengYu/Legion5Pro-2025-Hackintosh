@@ -46,6 +46,7 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 - 未装 `shutdown-quiesce.sh` 时，手动关机/重启前需先执行 `sudo sysctl -w debug.nvaccel_xeflip=0; sleep 1`。
 - 通过 OpenCore 进 Windows 仍会加载 `ACPI -> Delete`（`DMAR`）和 `ACPI -> Patch`，需完整 VT-d 隔离请按 F12 直选 Windows。
 - `ScanPolicy=0`、`Timeout=3`，OpenCore 菜单保留 Windows Boot Manager。
+- 无线随航快速拖动窗口仍可能卡顿，尚未确认完全修复。
 
 ## 致谢
 
@@ -53,4 +54,4 @@ Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C）、Nul
 
 ## 协议
 
-根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext` 与文档。`LegionHybrid.kext` 采用 BSD-2-Clause，`BtRpaFix.kext` 采用 Apache-2.0，第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
+根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 KSLengYu`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext` 与文档。`LegionHybrid.kext` 采用 BSD-2-Clause，`BtRpaFix.kext` 采用 Apache-2.0，第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。

@@ -46,6 +46,7 @@ Install inside macOS after first boot (not in EFI):
 - Before manual reboot or shutdown without `shutdown-quiesce.sh`, disable `xeflip` first (`sudo sysctl -w debug.nvaccel_xeflip=0; sleep 1`).
 - `EFI/OC/config.plist` applies `ACPI -> Delete` (`DMAR`) and `ACPI -> Patch` before any OS booted through OpenCore; use F12 for full Windows VT-d isolation.
 - `ScanPolicy` is `0` and `Timeout` is `3` so Windows Boot Manager stays visible in OpenCore.
+- Fast window dragging over wireless Sidecar can still stutter and is not confirmed fixed.
 
 ## Credits
 
@@ -53,4 +54,4 @@ Acidanthera (OpenCore, Lilu, VirtualSMC, RestrictEvents, VoodooI2C), NullMoth (`
 
 ## License
 
-The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, and docs. `LegionHybrid.kext` is BSD-2-Clause, `BtRpaFix.kext` is Apache-2.0, and bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 KSLengYu`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, and docs. `LegionHybrid.kext` is BSD-2-Clause, `BtRpaFix.kext` is Apache-2.0, and bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
