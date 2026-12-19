@@ -1,59 +1,55 @@
-# Lenovo Legion 5 Pro (2025) OpenCore EFI（独显模式）
+# Lenovo Legion 5 Pro (2025) OpenCore EFI（混合模式）
 
-[English](README.md) | [混合模式（`hybrid` 分支）](https://github.com/KSLengYu/Legion5Pro-2025-Hackintosh/tree/hybrid)
+[English](README.md) | [独显模式（`main` 分支）](https://github.com/KSLengYu/Legion5Pro-2025-Hackintosh/tree/main)
 
-Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX + RTX 5070 Laptop）BIOS 独显直连模式下的 OpenCore EFI，测试系统为 macOS 26.7.3，三码已脱敏。
+Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 5070 Laptop）BIOS 混合显卡模式（Dynamic Graphics）下的 OpenCore EFI，测试系统为 macOS 26.7.3，三码已脱敏。
 
 > [!WARNING]
-> 实验版本。仓库内置的 **WTLWireless** 无线/蓝牙驱动（`EFI/OC/Kexts/`）和需进系统后安装的 **NullMoth** 显卡驱动（**不包含在本 EFI 内**）均为临时/实验版本，请先用 FAT32 U 盘测试引导。
+> 实验版本。仓库内置的 **WTLWireless**、**LegionHybrid** 以及需进系统后安装的 **WTLIntelGfx**、**NullMoth**、**xegfx-displayd**（**均不包含在本 EFI 内**）目前均为实验构建，仅在单机实测，请先用 FAT32 U 盘测试引导。
 
-## 硬件与驱动
+## EFI 内置 vs 进系统后安装
 
-| 组件 | 硬件 / 驱动 | 备注 |
-| --- | --- | --- |
-| 系统版本 | macOS 26.7.3（`25G342`） | 此前亦于 26.7.2 验证 |
-| CPU | Core Ultra 7 255HX (Arrow Lake-HX) | `RestrictEvents.kext` + `revpatch=sbvmm,cpuname` |
-| GPU | RTX 5070 Laptop（`10de:2d58`） | NullMoth（`NVRM`/`NVRMFB`/`NVAccel`/`NVRMAGDC`），进系统后安装；核显通过 `disable-gpu` 屏蔽 |
-| 内屏 | `2560x1600 @ 165Hz`（eDP） | 默认开 `nvfb10bit=1 nvfbvrr=1`，支持 HiDPI、ProMotion 与外接 FreeSync/Adaptive-Sync DP 可变刷新率（`48-200Hz`） |
-| 触控板 | `ELAN06FA`（`TPD0`） | **SSDT-TPD0-APIC.aml** 原生 APIC GSI `0x20`（静置 `I2C1` `5,261/s -> 0/s`），含 S3 `_WAK` 恢复 |
-| 无线 / 蓝牙 | MediaTek MT7925 | **WTLWireless.kext** `0.15.5`（`mtkfe=native mtknativeif=1 mtkawdl=1`）、**BtLeDlFix.kext** `1.4.0`、**BtRpaFix.kext** `0.2.0` |
-| 连续互通 | AirDrop / 随航 / Watch 解锁 | 接力、通用剪贴板、连续互通相机、通用控制、即时热点 |
-| 有线网卡 | Realtek RTL8111/8125 | `RealtekRTL8111.kext` `3.0.0` |
-| 睡眠 | S3 / 自动睡眠 | 手动睡眠可进 S3 并正常唤醒；自动睡眠仅熄屏 |
-| EC 功耗模式 | `_SB.GZFD.WMAA` + `MCHBAR + 0x59A0` | **LegionECMode.kext** `2.0.3` + **LegionCpuPower.kext** `0.4.3`（`-legioncpunopl`） |
+已内置于 `EFI/OC/`：
+
+- **LegionHybrid.kext** `0.4.3`（[KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid)）：RTD3 `0 W` D3cold/D0 桥接（`RP01.MEJ0()`）、`GZFD` `0xe3`/`0xe7` 通知过滤、S3 睡醒钩子与 `NHDA@0,1` 状态保存恢复。
+- **LegionECMode.kext** `2.0.3`（[KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)）：五档切换、`MCHBAR + 0x59A0` 分档 PL1/PL2/Tau=`56 s`、`SEN1` 机身温控、`target_epp`/`epp_seq` 中继源。
+- **LegionCpuPower.kext** `0.4.3`（`boot-args` 已带 `-legioncpunopl`）。
+- **WTLWireless.kext** `0.15.5`（新版 AWDL 构建）、**BtLeDlFix.kext** `1.4.0`、**BtRpaFix.kext** `0.2.0`、`RealtekRTL8111.kext` `3.0.0`。
+- **SSDT-PNLF.aml**（Darwin-only `APP0002` / `_CID="backlight"`，供 OLED 亮度调节）与 **SSDT-TPD0-APIC.aml**（`ELAN06FA` 原生 APIC GSI `0x20`，静置 `I2C1` `5,261/s -> 0/s`）。
+- `config.plist` 已移除 `PciRoot(0x0)/Pci(0x2,0x0)` 的 `disable-gpu`，补入 `PC00.RP01.{RSTG,PWRG,WAKG}` + `_SB.PGPI.{SBRG,SRXO}` + `_WAK` ACPI 补丁，禁用 3 条 `VoodooI2C` 轮询补丁，并启用 `legionhybrid=arm nvrtd3=1 nvrtd3res=\_SB.PC00.RP01.PXP xegfx=1 xeintelfbsleep=1 -legioncpunopl`。
+
+首次进系统后自行安装（不在 EFI 内）：
+
+- Intel 核显（`8086:7D67`）：[KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx)（`XeGfx`、`XeGfxIntelFB`、`XeGfxAccel`、`XeGfxAGDC`、`XeMTLDriver`）。
+- 双显守护与 EPP 中继：[KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid)（`xegfx-displayd`、`autostart-boot.sh`、`legion-dgpu`、`shutdown-quiesce.sh`）。
+- NVIDIA 独显（`10de:2d58`）：NullMoth `3.4.1`（`NVRM`、`NVRMFB`、`NVAccel`、`NVRMAGDC`）。
+- 可选外接 DP 音频与 DDC 亮度：[KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion)、[KSLengYu/LegionMonitorHID](https://github.com/KSLengYu/LegionMonitorHID)。
 
 ## 三码与部署
 
-**EFI/OC/config.plist** 中 `PlatformInfo -> Generic` 四项已换成占位符：
+1. 将 BIOS 显卡模式设为 **混合显卡 / Dynamic Graphics**。
+2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 按 `MacBookPro16,4` 生成三码，替换 `EFI/OC/config.plist -> PlatformInfo -> Generic` 里的占位符（`CHANGE_ME_SERIAL`、`CHANGE_ME_MLB_17CHARS`、`00000000-0000-0000-0000-000000000000`、`<112233445566>`）。
+3. 先用 FAT32 U 盘引导进 macOS，再安装 **WTLIntelGfx**、**NullMoth 3.4.1** 与 **LegionHybrid** 守护脚本。
 
-- `SystemSerialNumber`: `CHANGE_ME_SERIAL`
-- `MLB`: `CHANGE_ME_MLB_17CHARS`
-- `SystemUUID`: `00000000-0000-0000-0000-000000000000`
-- `ROM`: `<112233445566>`
+## 实测数据（macOS 26.7.3）
 
-1. 先用 NullMoth 1401 工具生成初始 EFI。
-2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 按 `MacBookPro16,4` 生成三码填入 `EFI/OC/config.plist -> PlatformInfo -> Generic`，完整替换 `EFI` 目录。
-3. 先用本 EFI 进 macOS（未装 NullMoth 前无硬解/加速属正常），再按 NullMoth 流程安装 NVIDIA 驱动与 `NMXAudio` 到 `/Library/Extensions/`，重建缓存后重启。
-
-## 本分支合入的通用更新
-
-- **LegionECMode.kext** `2.0.3`（[KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)）：五档切换（`1`/`2`/`3`/`224`/`255`）、分档 `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`、`_SB.IETM.SEN1._TMP` 机身温控、开机 35 s 后启动后台轮询、退出自定义 `255` 经均衡 `2` 中转 20 ms 与 S3 唤醒重刷。`boot-args` 已加 `-legioncpunopl` 避免与 `LegionCpuPower` 冲突。
-- **LegionCpuPower.kext** `0.4.3`：改为可抢占的逐核 `thread_bind` HWP 刷新（默认 `hwpcheck=0`、`sched=0`）并补 S3 唤醒刷新。
-- **WTLWireless.kext** `0.15.5`（新版 AWDL 构建）：离家环境 AirDrop / 随航 / Watch 解锁修复，扩容 Skywalk 包池与发送队列。
-- 触控板原生 APIC 中断（[EFI/OC/ACPI/SSDT-TPD0-APIC.aml](EFI/OC/ACPI/SSDT-TPD0-APIC.aml)）：移除 `-vi2c-force-polling`，禁用 3 条 `VoodooI2C` 轮询内核补丁；新增三条限定 `DSDT` 的补丁（`_SB.PGPI.SBRG -> Method`、`_SB.PGPI.SRXO -> XRXO` `Skip=1, Count=1`、`_WAK -> ZWAK` `Skip=0, Count=1`），均受 `_OSI("Darwin")` 门控不影响 Windows。实测写入 `SHPO=0` 与 `PAD_CFG_DW0 = 0x80900102`（`RXINV=1`、`RXRAW1=0`、`GPIROUTIOXAPIC=1`），`I2C1` 静置中断从 `5,261.12/s` 降到 `0.00/s`。
-- S3 与关机：[EFI/OC/ACPI/SSDT-GPRW.aml](EFI/OC/ACPI/SSDT-GPRW.aml) 屏蔽 `0x6D`/`0x6B`/`0x0D`/`0x89` 秒醒；[EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml](EFI/OC/ACPI/SSDT-FIXSHUTDOWN.aml) 在 `_PTS(3)`/`_PTS(5)` 清 `PC02.XHCI.PMEE` 与 `PC00.TXHC.PMEE`。
-- 显示参数：`nvfbvrr=1` 开 ProMotion/VRR（外屏闪屏可删）；`nvfb10bit=1` 开 10-bit 扫描输出。直连 10-bit DP 屏可手动加 `nvfbbpc=10`（默认未开）。外接 2K 屏若只出 `1080p`/`720p`，可在 `/Library/Displays/Contents/Resources/Overrides/` 放 128 字节 Block-0 Override 恢复分辨率（测试上游 HDR 前先删）。
+- 内置 OLED（`ATNA60HS01-0`）：`2560x1600 @ 165 Hz`（`1920x1200` HiDPI、ProMotion `60 <-> 165 Hz`），DPCD AUX 亮度 `4-500 nits`。
+- 外接 DP 屏：RTX 5070 从 D3cold 唤醒（`525 ms`）驱动 `2560x1440 @ 200 Hz`，零拷贝 `nvaccel_iop_flip=1`。
+- 拔外屏 RTD3 待机：`rtd3_state=3`（经 `RP01.MEJ0()` 进 `0 W` D3cold，`EC0.GATY: 0x2 -> 0x0`），切档全程 `hpd_seq=0`。
+- S3 睡眠唤醒（`xeintelfbsleep=1`）：插外屏双显、拔外屏 D3cold、睡时插线唤醒三种场景均通过（`WindowServer` PID 保留）。
+- **LegionECMode 2.0.3** + **xegfx-displayd** EPP 中继：安静 `153`（`55/65 W`）、均衡 `64`（`70/125 W`）、狂暴 `32`（`120/185 W`）、超能 `0`（`130/190 W`），手动改值不被回盖，`WTLLegionCpuPower` `miss 0`。
+- 触控板 **SSDT-TPD0-APIC.aml**：`"Interrupt Mode" = "APIC"`，静置 `I2C1` / `TPD0` 为 `0.00/s`（修复前 `5,261.12/s`），`Core 0` C6 `0.00% -> 24.53%`，安静档静置 `pkg 51 C / 15 W`。
 
 ## 局限
 
-- 独显模式下 RTX 5070 始终上电；需要核显 + 独显 RTD3 `0 W` D3cold 请切换到 [`hybrid` 分支](https://github.com/KSLengYu/Legion5Pro-2025-Hackintosh/tree/hybrid)。
-- 未装 **LegionHybrid** 的 `xegfx-displayd` 时，若 `WTLLegionCpuPower` 的 `debug.legioncpu.epp` 不带 `CTLFLAG_KERN`，**LegionECMode 2.0.3** 的 `relay` EPP 中继不会自动写入。
-- 自动睡眠仅关显示器，进 S3 需手动点睡眠。
-- 通过 OpenCore 引导 Windows 时仍会应用 `ACPI -> Delete`（`DMAR`）和 `ACPI -> Patch`；需完整 VT-d 隔离请开机按 F12 直选 Windows。
+- 仅适用于 BIOS 混合显卡模式；独显直连模式请切换 [`main` 分支](https://github.com/KSLengYu/Legion5Pro-2025-Hackintosh/tree/main)。
+- 未装 `shutdown-quiesce.sh` 时，手动关机/重启前需先执行 `sudo sysctl -w debug.nvaccel_xeflip=0; sleep 1`。
+- 通过 OpenCore 进 Windows 仍会加载 `ACPI -> Delete`（`DMAR`）和 `ACPI -> Patch`，需完整 VT-d 隔离请按 F12 直选 Windows。
+- `ScanPolicy=0`、`Timeout=3`，OpenCore 菜单保留 Windows Boot Manager。
 
 ## 致谢
 
-Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C）、NullMoth（1401、NVRM）、[watchthelight-labs](https://github.com/watchthelight-labs)（`WTLWireless`、`LegionCpuPower`、`LegionBtFix`、`LegionI2CArrowLake`、`LegionITEKbdFix`、`LegionCbmrFix.efi`）、`itlmt7925`（`BtLeDlFix.kext`）、`KSLengYu`（`LegionECMode.kext`、`BtRpaFix.kext`、`SSDT-TPD0-APIC.aml`）。
+Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C）、NullMoth（`1401`、`NVRM`）、[watchthelight-labs](https://github.com/watchthelight-labs)（`WTLIntelGfx`、`WTLWireless`、`LegionCpuPower`、`LegionBtFix`、`LegionI2CArrowLake`、`LegionITEKbdFix`、`LegionCbmrFix.efi`）、`itlmt7925`（`BtLeDlFix.kext`）、`KSLengYu`（`LegionHybrid`、`LegionECMode.kext`、`BtRpaFix.kext`、`SSDT-TPD0-APIC.aml`）。
 
 ## 协议
 
