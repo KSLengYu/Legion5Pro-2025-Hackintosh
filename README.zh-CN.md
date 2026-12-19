@@ -57,4 +57,4 @@ Acidanthera（OpenCore、Lilu、VirtualSMC、RestrictEvents、VoodooI2C）、Nul
 
 ## 协议
 
-根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext`、`BtRpaFix.kext` 与文档。第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
+根目录 [MIT License](./LICENSE)（`Copyright (c) 2026 LEENTTC (KSLengYu)`）仅覆盖原创 `EFI/OC/config.plist`、自编 SSDT、`LegionECMode.kext` 与文档。`BtRpaFix.kext` 采用 Apache-2.0，第三方 OpenCore / Kext / UEFI 驱动保留各自原协议，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。

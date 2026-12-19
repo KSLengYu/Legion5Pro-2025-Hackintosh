@@ -4,8 +4,7 @@ The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) appl
 - `EFI/OC/config.plist`
 - Custom ACPI SSDT patches (`EFI/OC/ACPI/SSDT-*.aml`)
 - `LegionECMode.kext` (source maintained at [KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext))
-- `BtRpaFix.kext` (`org.local.BtRpaFix`)
-- Repository documentation (`README.md`)
+- Repository documentation (`README.md`, `README.zh-CN.md`)
 
 All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain under their respective original copyrights and licenses:
 
@@ -44,8 +43,9 @@ All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain un
 
 ## 4. Other Community Open-Source Kexts
 
-- **License**: **BSD-3-Clause / respective upstream open-source licenses**
+- **License**: **Apache-2.0 / BSD-3-Clause / respective upstream open-source licenses**
 - **Components**:
+  - `BtRpaFix.kext` (`org.local.BtRpaFix`, **Apache-2.0**, [KSLengYu/BtRpaFix-kext](https://github.com/KSLengYu/BtRpaFix-kext))
   - `AMFIPass.kext`, `BtLeDlFix.kext` (`com.itlmt7925.btledlfix`), `CpuTopologyRebuild.kext`, `USBToolBox.kext`, `UTBDefault.kext`, `YogaSMC.kext`
 
 ---

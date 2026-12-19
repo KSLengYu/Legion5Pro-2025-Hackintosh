@@ -57,4 +57,4 @@ Acidanthera (OpenCore, Lilu, VirtualSMC, RestrictEvents, VoodooI2C), NullMoth (1
 
 ## License
 
-The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, `BtRpaFix.kext`, and docs. Bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
+The root [MIT License](./LICENSE) (`Copyright (c) 2026 LEENTTC (KSLengYu)`) covers only original `EFI/OC/config.plist`, custom SSDTs, `LegionECMode.kext`, and docs. `BtRpaFix.kext` is Apache-2.0, and bundled OpenCore, third-party kexts, and UEFI drivers retain their upstream licenses; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
