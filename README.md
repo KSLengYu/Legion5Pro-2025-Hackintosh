@@ -11,8 +11,8 @@ OpenCore EFI for a Lenovo Legion 5 Pro 2025 (`16IAX10`, Core Ultra 7 255HX Arrow
 
 Bundled in `EFI/OC/`:
 
-- **LegionHybrid.kext** `0.4.3` ([KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid)): RTD3 `0 W` D3cold/D0 bridge (`RP01.MEJ0()`), `GZFD` `0xe3`/`0xe7` notify filter, S3 sleep/wake hooks, `NHDA@0,1` save/restore.
-- **LegionECMode.kext** `2.0.3` ([KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)): 5-mode EC switch, `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`, `SEN1` skin guard, `target_epp`/`epp_seq` relay source.
+- **LegionHybrid.kext** `0.4.3` ([KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid)): RTD3 `0 W` D3cold/D0 bridge (`RP01.MEJ0()`), `GZFD` `0xe3`/`0xe7` notify filter, S3 sleep/wake hooks, `NHDA@0,1` save/restore.
+- **LegionECMode.kext** `2.0.3` ([KSLengYu/LYLegionECMode](https://github.com/KSLengYu/LYLegionECMode)): 5-mode EC switch, `MCHBAR + 0x59A0` PL1/PL2/Tau=`56 s`, `SEN1` skin guard, `target_epp`/`epp_seq` relay source.
 - **LegionCpuPower.kext** `0.4.3` (`-legioncpunopl` set in `boot-args`).
 - **WTLWireless.kext** `0.15.5` (updated AWDL build), **BtLeDlFix.kext** `1.4.0`, **BtRpaFix.kext** `0.2.0`, `RealtekRTL8111.kext` `3.0.0`.
 - **SSDT-PNLF.aml** (Darwin-only `APP0002` / `_CID="backlight"` for OLED brightness) and **SSDT-TPD0-APIC.aml** (`ELAN06FA` native APIC GSI `0x20`, idle `I2C1` `5,261/s -> 0/s`).
@@ -21,9 +21,9 @@ Bundled in `EFI/OC/`:
 Install inside macOS after first boot (not in EFI):
 
 - Intel iGPU (`8086:7D67`): [KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx) (`XeGfx`, `XeGfxIntelFB`, `XeGfxAccel`, `XeGfxAGDC`, `XeMTLDriver`).
-- Dual-GPU daemons and EPP relay: [KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid) (`xegfx-displayd`, `autostart-boot.sh`, `legion-dgpu`, `shutdown-quiesce.sh`).
+- Dual-GPU daemons and EPP relay: [KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid) (`xegfx-displayd`, `autostart-boot.sh`, `legion-dgpu`, `shutdown-quiesce.sh`).
 - NVIDIA dGPU (`10de:2d58`): NullMoth `3.4.1` (`NVRM`, `NVRMFB`, `NVAccel`, `NVRMAGDC`).
-- Optional external DP audio and DDC brightness: [KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion), [KSLengYu/LegionMonitorHID](https://github.com/KSLengYu/LegionMonitorHID).
+- Optional external DP audio and DDC brightness: [KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion), [KSLengYu/LYLegionMonitorHID](https://github.com/KSLengYu/LYLegionMonitorHID).
 
 ## SMBIOS and install
 

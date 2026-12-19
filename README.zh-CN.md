@@ -11,8 +11,8 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 
 已内置于 `EFI/OC/`：
 
-- **LegionHybrid.kext** `0.4.3`（[KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid)）：RTD3 `0 W` D3cold/D0 桥接（`RP01.MEJ0()`）、`GZFD` `0xe3`/`0xe7` 通知过滤、S3 睡醒钩子与 `NHDA@0,1` 状态保存恢复。
-- **LegionECMode.kext** `2.0.3`（[KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext)）：五档切换、`MCHBAR + 0x59A0` 分档 PL1/PL2/Tau=`56 s`、`SEN1` 机身温控、`target_epp`/`epp_seq` 中继源。
+- **LegionHybrid.kext** `0.4.3`（[KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid)）：RTD3 `0 W` D3cold/D0 桥接（`RP01.MEJ0()`）、`GZFD` `0xe3`/`0xe7` 通知过滤、S3 睡醒钩子与 `NHDA@0,1` 状态保存恢复。
+- **LegionECMode.kext** `2.0.3`（[KSLengYu/LYLegionECMode](https://github.com/KSLengYu/LYLegionECMode)）：五档切换、`MCHBAR + 0x59A0` 分档 PL1/PL2/Tau=`56 s`、`SEN1` 机身温控、`target_epp`/`epp_seq` 中继源。
 - **LegionCpuPower.kext** `0.4.3`（`boot-args` 已带 `-legioncpunopl`）。
 - **WTLWireless.kext** `0.15.5`（新版 AWDL 构建）、**BtLeDlFix.kext** `1.4.0`、**BtRpaFix.kext** `0.2.0`、`RealtekRTL8111.kext` `3.0.0`。
 - **SSDT-PNLF.aml**（Darwin-only `APP0002` / `_CID="backlight"`，供 OLED 亮度调节）与 **SSDT-TPD0-APIC.aml**（`ELAN06FA` 原生 APIC GSI `0x20`，静置 `I2C1` `5,261/s -> 0/s`）。
@@ -21,9 +21,9 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 首次进系统后自行安装（不在 EFI 内）：
 
 - Intel 核显（`8086:7D67`）：[KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx)（`XeGfx`、`XeGfxIntelFB`、`XeGfxAccel`、`XeGfxAGDC`、`XeMTLDriver`）。
-- 双显守护与 EPP 中继：[KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid)（`xegfx-displayd`、`autostart-boot.sh`、`legion-dgpu`、`shutdown-quiesce.sh`）。
+- 双显守护与 EPP 中继：[KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid)（`xegfx-displayd`、`autostart-boot.sh`、`legion-dgpu`、`shutdown-quiesce.sh`）。
 - NVIDIA 独显（`10de:2d58`）：NullMoth `3.4.1`（`NVRM`、`NVRMFB`、`NVAccel`、`NVRMAGDC`）。
-- 可选外接 DP 音频与 DDC 亮度：[KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion)、[KSLengYu/LegionMonitorHID](https://github.com/KSLengYu/LegionMonitorHID)。
+- 可选外接 DP 音频与 DDC 亮度：[KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion)、[KSLengYu/LYLegionMonitorHID](https://github.com/KSLengYu/LYLegionMonitorHID)。
 
 ## 三码与部署
 

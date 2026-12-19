@@ -3,7 +3,7 @@
 The root [MIT License](./LICENSE) (`Copyright (c) 2026 KSLengYu`) applies **only** to original work authored for this repository, including:
 - `EFI/OC/config.plist`
 - Custom ACPI SSDT patches (`EFI/OC/ACPI/SSDT-*.aml`)
-- `LegionECMode.kext` (source maintained at [KSLengYu/LegionECMode-kext](https://github.com/KSLengYu/LegionECMode-kext))
+- `LegionECMode.kext` (source maintained at [KSLengYu/LYLegionECMode](https://github.com/KSLengYu/LYLegionECMode))
 - Repository documentation (`README.md`, `README.zh-CN.md`)
 
 All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain under their respective original copyrights and licenses:
@@ -45,8 +45,8 @@ All third-party binaries, kexts, and UEFI drivers bundled under `EFI/` remain un
 
 - **License**: **Apache-2.0 / BSD-2-Clause / BSD-3-Clause / respective upstream open-source licenses**
 - **Components**:
-  - `LegionHybrid.kext` (**BSD-2-Clause**, [KSLengYu/LegionHybrid](https://github.com/KSLengYu/LegionHybrid), derived from [watchthelight-labs/WTLHybridGfx](https://github.com/watchthelight-labs/WTLHybridGfx))
-  - `BtRpaFix.kext` (`org.local.BtRpaFix`, **Apache-2.0**, [KSLengYu/BtRpaFix-kext](https://github.com/KSLengYu/BtRpaFix-kext))
+  - `LegionHybrid.kext` (**BSD-2-Clause**, [KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid), derived from [watchthelight-labs/WTLHybridGfx](https://github.com/watchthelight-labs/WTLHybridGfx))
+  - `BtRpaFix.kext` (`org.local.BtRpaFix`, **Apache-2.0**, [KSLengYu/LYBtRpaFix](https://github.com/KSLengYu/LYBtRpaFix))
   - `AMFIPass.kext`, `BtLeDlFix.kext` (`com.itlmt7925.btledlfix`), `CpuTopologyRebuild.kext`, `USBToolBox.kext`, `UTBDefault.kext`, `YogaSMC.kext`
 
 ---
