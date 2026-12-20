@@ -16,11 +16,11 @@ Bundled in `EFI/OC/`:
 - **LegionCpuPower.kext** `0.4.3` (`-legioncpunopl` set in `boot-args`).
 - **WTLWireless.kext** `0.15.5` (updated AWDL build), **BtLeDlFix.kext** `1.4.0`, **BtRpaFix.kext** `0.2.0`, `RealtekRTL8111.kext` `3.0.0`.
 - **SSDT-PNLF.aml** (Darwin-only `APP0002` / `_CID="backlight"` for OLED brightness) and **SSDT-TPD0-APIC.aml** (`ELAN06FA` native APIC GSI `0x20`, idle `I2C1` `5,261/s -> 0/s`).
-- `config.plist` removes `disable-gpu` from `PciRoot(0x0)/Pci(0x2,0x0)`, adds `PC00.RP01.{RSTG,PWRG,WAKG}` + `_SB.PGPI.{SBRG,SRXO}` + `_WAK` ACPI patches, disables the 3 `VoodooI2C` polling patches, and sets `legionhybrid=arm nvrtd3=1 nvrtd3res=\_SB.PC00.RP01.PXP xegfx=1 xeintelfbsleep=1 -legioncpunopl`.
+- `config.plist` removes `disable-gpu` from `PciRoot(0x0)/Pci(0x2,0x0)`, adds `PC00.RP01.{RSTG,PWRG,WAKG}` + `_SB.PGPI.{SBRG,SRXO}` + `_WAK` ACPI patches, disables the 3 `VoodooI2C` polling patches, and sets `legionhybrid=arm nvrtd3=1 nvrtd3res=\_SB.PC00.RP01.PXP xegfx=1 xeintelfbsleep=1 -legioncpunopl xegfxextdp=desktop`.
 
 Install inside macOS after first boot (not in EFI):
 
-- Intel iGPU (`8086:7D67`): [KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx) (`XeGfx`, `XeGfxIntelFB`, `XeGfxAccel`, `XeGfxAGDC`, `XeMTLDriver`).
+- Intel iGPU (`8086:7D67`): [KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx) (`XeGfx`, `XeGfxIntelFB`, `XeGfxExtFB`, `XeGfxAccel`, `XeGfxAGDC`, `XeMTLDriver`).
 - Dual-GPU daemons and EPP relay: [KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid) (`xegfx-displayd`, `autostart-boot.sh`, `legion-dgpu`, `shutdown-quiesce.sh`).
 - NVIDIA dGPU (`10de:2d58`): NullMoth `3.4.1` (`NVRM`, `NVRMFB`, `NVAccel`, `NVRMAGDC`).
 - Optional external DP audio and DDC brightness: [KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion), [KSLengYu/LYLegionMonitorHID](https://github.com/KSLengYu/LYLegionMonitorHID).
@@ -34,7 +34,8 @@ Install inside macOS after first boot (not in EFI):
 ## Measured results (macOS 26.7.3)
 
 - Internal OLED (`ATNA60HS01-0`): `2560x1600 @ 165 Hz` (`1920x1200` HiDPI, ProMotion LRR `60 <-> 165 Hz`), `4-500 nits` DPCD AUX brightness.
-- External DP monitor: `2560x1440 @ 200 Hz` via RTX 5070 RTD3 wake (`525 ms` `D3cold -> D0`), zero-copy `nvaccel_iop_flip=1`.
+- External DP monitor (RTX 5070): `2560x1440 @ 200 Hz` via RTD3 wake (`525 ms` `D3cold -> D0`), zero-copy `nvaccel_iop_flip=1`.
+- External DP monitor (Intel iGPU USB-C `TC1`/`TC2`, `xegfxextdp=desktop`): Pipe C `2560x1440 @ 144 Hz` (`link=540000KHz x4`, `cr=1 eq=1`, `iir=00000000`), dual `xeflip` (`debug.nvaccel_xeflip=1`), `LG ULTRAGEAR` (`unit=1`, `2560x1440@144.00Hz`) and internal `1920x1200@165.00Hz` (`unit=0`) persist across reboot (`extfb handoff: waited 550 ms`), DDC `54/100`, 36 B ELD Pipe C DP audio, 68 s S3 sleep / `4.468 s` manual wake passed.
 - RTD3 idle unplugged: `rtd3_state=3` (`0 W` D3cold via `RP01.MEJ0()`, `EC0.GATY: 0x2 -> 0x0`), `hpd_seq=0` across mode switches.
 - S3 sleep/wake (`xeintelfbsleep=1`): passed across dual-display plugged-in, unplugged D3cold, and wake-with-cable-plugged scenarios (`WindowServer` PID preserved).
 - **LegionECMode 2.0.3** + **xegfx-displayd** EPP relay: Quiet `153` (`55/65 W`), Balanced `64` (`70/125 W`), Performance `32` (`120/185 W`), Extreme `0` (`130/190 W`), manual override preserved, `WTLLegionCpuPower` `miss 0`.
@@ -46,6 +47,7 @@ Install inside macOS after first boot (not in EFI):
 - Before manual reboot or shutdown without `shutdown-quiesce.sh`, disable `xeflip` first (`sudo sysctl -w debug.nvaccel_xeflip=0; sleep 1`).
 - `EFI/OC/config.plist` applies `ACPI -> Delete` (`DMAR`) and `ACPI -> Patch` before any OS booted through OpenCore; use F12 for full Windows VT-d isolation.
 - `ScanPolicy` is `0` and `Timeout` is `3` so Windows Boot Manager stays visible in OpenCore.
+- `XeGfxExtFB` defaults to 8 bpc (internal eDP 10 bpc is unaffected); `pmset schedule wake` RTC alarms do not wake this `16IAX10` from S3, so wake manually via power button, keyboard, or lid.
 - Fast window dragging over wireless Sidecar can still stutter and is not confirmed fixed.
 
 ## Credits

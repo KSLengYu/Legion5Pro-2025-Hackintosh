@@ -16,11 +16,11 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 - **LegionCpuPower.kext** `0.4.3`（`boot-args` 已带 `-legioncpunopl`）。
 - **WTLWireless.kext** `0.15.5`（新版 AWDL 构建）、**BtLeDlFix.kext** `1.4.0`、**BtRpaFix.kext** `0.2.0`、`RealtekRTL8111.kext` `3.0.0`。
 - **SSDT-PNLF.aml**（Darwin-only `APP0002` / `_CID="backlight"`，供 OLED 亮度调节）与 **SSDT-TPD0-APIC.aml**（`ELAN06FA` 原生 APIC GSI `0x20`，静置 `I2C1` `5,261/s -> 0/s`）。
-- `config.plist` 已移除 `PciRoot(0x0)/Pci(0x2,0x0)` 的 `disable-gpu`，补入 `PC00.RP01.{RSTG,PWRG,WAKG}` + `_SB.PGPI.{SBRG,SRXO}` + `_WAK` ACPI 补丁，禁用 3 条 `VoodooI2C` 轮询补丁，并启用 `legionhybrid=arm nvrtd3=1 nvrtd3res=\_SB.PC00.RP01.PXP xegfx=1 xeintelfbsleep=1 -legioncpunopl`。
+- `config.plist` 已移除 `PciRoot(0x0)/Pci(0x2,0x0)` 的 `disable-gpu`，补入 `PC00.RP01.{RSTG,PWRG,WAKG}` + `_SB.PGPI.{SBRG,SRXO}` + `_WAK` ACPI 补丁，禁用 3 条 `VoodooI2C` 轮询补丁，并启用 `legionhybrid=arm nvrtd3=1 nvrtd3res=\_SB.PC00.RP01.PXP xegfx=1 xeintelfbsleep=1 -legioncpunopl xegfxextdp=desktop`。
 
 首次进系统后自行安装（不在 EFI 内）：
 
-- Intel 核显（`8086:7D67`）：[KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx)（`XeGfx`、`XeGfxIntelFB`、`XeGfxAccel`、`XeGfxAGDC`、`XeMTLDriver`）。
+- Intel 核显（`8086:7D67`）：[KSLengYu/WTLIntelGfx](https://github.com/KSLengYu/WTLIntelGfx)（`XeGfx`、`XeGfxIntelFB`、`XeGfxExtFB`、`XeGfxAccel`、`XeGfxAGDC`、`XeMTLDriver`）。
 - 双显守护与 EPP 中继：[KSLengYu/LYLegionHybrid](https://github.com/KSLengYu/LYLegionHybrid)（`xegfx-displayd`、`autostart-boot.sh`、`legion-dgpu`、`shutdown-quiesce.sh`）。
 - NVIDIA 独显（`10de:2d58`）：NullMoth `3.4.1`（`NVRM`、`NVRMFB`、`NVAccel`、`NVRMAGDC`）。
 - 可选外接 DP 音频与 DDC 亮度：[KSLengYu/VoodooHDA-Legion](https://github.com/KSLengYu/VoodooHDA-Legion)、[KSLengYu/LYLegionMonitorHID](https://github.com/KSLengYu/LYLegionMonitorHID)。
@@ -34,7 +34,8 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 ## 实测数据（macOS 26.7.3）
 
 - 内置 OLED（`ATNA60HS01-0`）：`2560x1600 @ 165 Hz`（`1920x1200` HiDPI、ProMotion `60 <-> 165 Hz`），DPCD AUX 亮度 `4-500 nits`。
-- 外接 DP 屏：RTX 5070 从 D3cold 唤醒（`525 ms`）驱动 `2560x1440 @ 200 Hz`，零拷贝 `nvaccel_iop_flip=1`。
+- 外接 DP 屏（RTX 5070）：从 D3cold 唤醒（`525 ms`）驱动 `2560x1440 @ 200 Hz`，零拷贝 `nvaccel_iop_flip=1`。
+- 外接 DP 屏（Intel 核显 USB-C `TC1`/`TC2`，`xegfxextdp=desktop`）：Pipe C `2560x1440 @ 144 Hz`（`link=540000KHz x4`、`cr=1 eq=1`、`iir=00000000`）、双 `xeflip`（`debug.nvaccel_xeflip=1`），`LG ULTRAGEAR`（`unit=1`，`2560x1440@144.00Hz`）与内屏 `1920x1200@165.00Hz`（`unit=0`）重启后保持记忆（`extfb handoff: waited 550 ms`），DDC `54/100`，Pipe C 36 B ELD DP 音频正常，68 s S3 睡眠 / `4.468 s` 手动唤醒通过。
 - 拔外屏 RTD3 待机：`rtd3_state=3`（经 `RP01.MEJ0()` 进 `0 W` D3cold，`EC0.GATY: 0x2 -> 0x0`），切档全程 `hpd_seq=0`。
 - S3 睡眠唤醒（`xeintelfbsleep=1`）：插外屏双显、拔外屏 D3cold、睡时插线唤醒三种场景均通过（`WindowServer` PID 保留）。
 - **LegionECMode 2.0.3** + **xegfx-displayd** EPP 中继：安静 `153`（`55/65 W`）、均衡 `64`（`70/125 W`）、狂暴 `32`（`120/185 W`）、超能 `0`（`130/190 W`），手动改值不被回盖，`WTLLegionCpuPower` `miss 0`。
@@ -46,6 +47,7 @@ Lenovo Legion 5 Pro 2025（`16IAX10`，Core Ultra 7 255HX Arrow Lake-HX + RTX 50
 - 未装 `shutdown-quiesce.sh` 时，手动关机/重启前需先执行 `sudo sysctl -w debug.nvaccel_xeflip=0; sleep 1`。
 - 通过 OpenCore 进 Windows 仍会加载 `ACPI -> Delete`（`DMAR`）和 `ACPI -> Patch`，需完整 VT-d 隔离请按 F12 直选 Windows。
 - `ScanPolicy=0`、`Timeout=3`，OpenCore 菜单保留 Windows Boot Manager。
+- `XeGfxExtFB` 默认 8 bpc（不影响内屏 10 bpc）；这台 `16IAX10` 固件不响应 `pmset schedule wake` RTC 定时唤醒，S3 需按电源键、敲键盘或开盖唤醒。
 - 无线随航快速拖动窗口仍可能卡顿，尚未确认完全修复。
 
 ## 致谢
